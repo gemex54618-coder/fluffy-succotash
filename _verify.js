@@ -1,0 +1,13 @@
+const vm=require('vm'); const fs=require('fs');
+let code='';
+for(const f of ['questionsPart1.js','questionsPart2.js','questionsPart3.js','questionsPart4.js','questionsPart5.js']) code+=fs.readFileSync(f,'utf8')+'\n';
+code+='\nglobalThis.__all=[...questionsPart1,...questionsPart2,...questionsPart3,...questionsPart4,...questionsPart5];';
+const ctx={globalThis:{}}; vm.createContext(ctx);
+vm.runInContext(code,ctx);
+const all=ctx.globalThis.__all;
+console.log('Всего:',all.length);
+console.log('Секции:',[...new Set(all.map(q=>q.section))].join(' | '));
+console.log('5 опций у всех:',all.every(q=>q.options.length===5));
+console.log('correct ok:',all.every(q=>q.correct>=0&&q.correct<5));
+console.log('expl/source у всех:',all.every(q=>q.explanation&&q.source));
+console.log('id уникальны:',new Set(all.map(q=>q.id)).size===all.length);
